@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Arquivos de ambiente e credenciais do Firebase / Google Cloud
+.env
+.env.*
+firebase-applet-config.json
+.firebaserc
+.firebase/
+
+# Bundle compilado (contém a configuração local do Firebase embutida)
+public/app.bundle.js
+
+# Arquivos locais e temporários
+upload/
+coverage/
+*.log
+*.map
+.DS_Store
+Thumbs.db

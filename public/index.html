@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F2" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-bar" />
+  <meta name="apple-mobile-web-app-title" content="Mexe Mexe" />
+  <title>Mexe Mexe Master</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=2" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png?v=2" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-touch-icon-167.png?v=2" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/apple-touch-icon-152.png?v=2" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/icons/apple-touch-icon-120.png?v=2" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="/manifest.json?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;600&family=Oswald:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Filtros SVG duotone para unificar todos os retratos em 2 cores (tinta e papel) sem fundo bege -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Tema claro normal: tinta #0000F2 sobre papel #F2F2F2 -->
+      <filter id="duotone-light" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" result="gray" />
+        <feComponentTransfer in="gray" result="boost">
+          <feFuncR type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncG type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncB type="linear" slope="1.45" intercept="-0.28" />
+        </feComponentTransfer>
+        <feComponentTransfer in="boost">
+          <feFuncR type="table" tableValues="0 0.949" />
+          <feFuncG type="table" tableValues="0 0.949" />
+          <feFuncB type="table" tableValues="0.949 0.949" />
+        </feComponentTransfer>
+      </filter>
+
+      <!-- 1º lugar e bloco azul de fim de partida: tinta clara #F2F2F2 sobre azul #0000F2 -->
+      <filter id="duotone-leader" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" result="gray" />
+        <feComponentTransfer in="gray" result="boost">
+          <feFuncR type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncG type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncB type="linear" slope="1.45" intercept="-0.28" />
+        </feComponentTransfer>
+        <feComponentTransfer in="boost">
+          <feFuncR type="table" tableValues="0.949 0" />
+          <feFuncG type="table" tableValues="0.949 0" />
+          <feFuncB type="table" tableValues="0.949 0.949" />
+        </feComponentTransfer>
+      </filter>
+
+      <!-- Tema escuro normal: tinta clara #F2F2F2 sobre fundo #00002E -->
+      <filter id="duotone-dark" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" result="gray" />
+        <feComponentTransfer in="gray" result="boost">
+          <feFuncR type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncG type="linear" slope="1.45" intercept="-0.28" />
+          <feFuncB type="linear" slope="1.45" intercept="-0.28" />
+        </feComponentTransfer>
+        <feComponentTransfer in="boost">
+          <feFuncR type="table" tableValues="0.949 0" />
+          <feFuncG type="table" tableValues="0.949 0" />
+          <feFuncB type="table" tableValues="0.949 0.18" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Cabeçalho baixo (~56px), papel com texto em tinta -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <h1 class="app-title">Mexe Mexe Master</h1>
+
+      <div class="top-actions">
+        <button
+          id="btn-top-multiplier"
+          type="button"
+          class="top-mult-btn"
+          aria-label="Editar valor por ponto"
+        >
+          <span id="top-multiplier-label">0,25 por ponto</span>
+        </button>
+
+        <button
+          id="btn-undo"
+          type="button"
+          class="top-undo-btn"
+          disabled
+          aria-label="Desfazer última pontuação"
+          title="Desfazer"
+        >
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área principal -->
+  <div class="app-shell">
+    <!-- Aviso exibido apenas quando houver erro de sincronização ou login -->
+    <div id="sync-notice" class="hidden notice-bar" role="alert"></div>
+
+    <!-- TELA 1: MESA -->
+    <main id="view-mesa" class="view-section">
+      <!-- Bloco azul de fim de partida (único momento grandioso) -->
+      <section id="gameover-hero" class="hidden gameover-hero" aria-live="polite"></section>
+
+      <!-- Aviso de rodada final quando alguém estourou mas faltam jogadores fecharem a rodada -->
+      <div id="round-ending-banner" class="hidden round-ending-banner" role="status" aria-live="polite"></div>
+
+      <!-- Lista contínua de jogadores -->
+      <div id="players-container"></div>
+
+      <!-- Ações após a lista (longe da área de toque principal) -->
+      <div id="mesa-footer-actions" class="mesa-footer-actions">
+        <button id="btn-open-add-player" type="button" class="btn-secondary btn-block">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Adicionar jogador</span>
+        </button>
+
+        <div id="mesa-danger-actions" class="hidden mesa-danger-actions">
+          <button id="btn-new-round-footer" type="button" class="btn-primary btn-block hidden">Nova rodada</button>
+        </div>
+
+        <div class="mesa-secondary-row">
+          <button id="btn-mesa-limit" type="button" class="btn-link">Limite: 100 pontos</button>
+          <button id="btn-undo-footer" type="button" class="btn-link hidden">Desfazer último lance</button>
+          <button id="btn-reset-mesa" type="button" class="btn-link hidden">Zerar placar</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TELA 2: HISTÓRICO -->
+    <section id="view-historico" class="hidden view-section">
+      <div id="history-controls" class="hidden history-topbar">
+        <div class="seg-group" role="tablist" aria-label="Visualização do histórico">
+          <button
+            id="btn-history-tab-games"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="seg-option active"
+          >Partidas</button>
+          <button
+            id="btn-history-tab-players"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="seg-option"
+          >Jogadores</button>
+        </div>
+      </div>
+
+      <div id="history-empty-state" class="hidden"></div>
+
+      <!-- Visão A: Partidas (ordem cronológica + seleção para otimização) -->
+      <div id="history-games-section" class="history-block">
+        <div id="history-games-bar" class="hidden history-section-bar">
+          <h2 id="history-games-heading" class="section-heading section-heading-inline">Partidas</h2>
+          <button id="btn-start-settle" type="button" class="btn-secondary btn-compact">Otimizar transferências</button>
+        </div>
+
+        <div id="history-select-bar" class="hidden history-select-bar">
+          <div class="history-select-quick">
+            <button id="btn-select-today" type="button" class="btn-link">Hoje</button>
+            <button id="btn-select-all" type="button" class="btn-link">Todas</button>
+            <button id="btn-select-none" type="button" class="btn-link">Limpar</button>
+          </div>
+          <button id="btn-cancel-settle" type="button" class="btn-link">Cancelar</button>
+        </div>
+
+        <div id="history-list" class="line-list"></div>
+
+        <div id="history-footer" class="hidden history-footer">
+          <button id="btn-clear-history" type="button" class="btn-link">Limpar histórico</button>
+        </div>
+      </div>
+
+      <!-- Visão B: Jogadores (ganhos, perdas, saldo líquido e histórico individual) -->
+      <div id="history-players-section" class="hidden history-block">
+        <h2 class="section-heading">Saldo por jogador</h2>
+        <div id="history-players-list" class="line-list"></div>
+      </div>
+    </section>
+
+    <!-- Barra fixa de acerto durante seleção de partidas -->
+    <div id="settle-action-bar" class="hidden settle-action-bar" role="region" aria-label="Ações de otimização de transferências">
+      <div class="settle-action-inner">
+        <span id="settle-selection-count" class="settle-count-label">0 selecionadas</span>
+        <button id="btn-open-settlement" type="button" class="btn-primary btn-compact" disabled>Calcular acerto</button>
+      </div>
+    </div>
+
+    <!-- TELA 3: AJUSTES -->
+    <section id="view-ajustes" class="hidden view-section">
+      <div class="line-list settings-list">
+        <div id="settings-auth-row" class="setting-item"></div>
+
+        <button id="btn-settings-multiplier" type="button" class="setting-item setting-item-btn">
+          <span class="setting-label">Valor por ponto</span>
+          <span id="settings-multiplier-value" class="setting-value">0,25</span>
+        </button>
+
+        <button id="btn-settings-limit" type="button" class="setting-item setting-item-btn">
+          <span class="setting-label">Limite da partida</span>
+          <span id="settings-limit-value" class="setting-value">100 pontos</span>
+        </button>
+
+        <button id="btn-settings-theme" type="button" class="setting-item setting-item-btn">
+          <span class="setting-label">Tema</span>
+          <span id="settings-theme-value" class="setting-value">Claro</span>
+        </button>
+
+        <button
+          id="btn-settings-wakelock"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          class="setting-item setting-item-btn"
+        >
+          <span class="setting-label">
+            <span>Manter tela ligada</span>
+            <span id="settings-wakelock-sub" class="setting-sub setting-sub-wrap">Evita que o celular apague durante a partida</span>
+          </span>
+          <span class="setting-switch-wrap">
+            <span id="settings-wakelock-value" class="setting-value">Desligado</span>
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </span>
+        </button>
+
+        <button id="btn-install-pwa" type="button" class="hidden setting-item setting-item-btn">
+          <span class="setting-label">Instalar na tela inicial</span>
+          <span class="setting-value">Instalar</span>
+        </button>
+
+        <button id="btn-reset-settings" type="button" class="setting-item setting-item-btn">
+          <span class="setting-label">Nova rodada</span>
+          <span class="setting-value">Zerar pontos</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra inferior fixa (3 itens com rótulo) -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <div class="bottom-nav-inner">
+      <button id="nav-mesa" type="button" class="nav-item active" aria-current="page">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19h16" />
+          <path d="M5 15 4 7l5 4 3-6 3 6 5-4-1 8H5Z" />
+        </svg>
+        <span>Mesa</span>
+      </button>
+
+      <button id="nav-historico" type="button" class="nav-item">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Histórico</span>
+      </button>
+
+      <button id="nav-ajustes" type="button" class="nav-item">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="4" y1="21" y2="14" />
+          <line x1="4" x2="4" y1="10" y2="3" />
+          <line x1="12" x2="12" y1="21" y2="12" />
+          <line x1="12" x2="12" y1="8" y2="3" />
+          <line x1="20" x2="20" y1="21" y2="16" />
+          <line x1="20" x2="20" y1="12" y2="3" />
+          <line x1="2" x2="6" y1="14" y2="14" />
+          <line x1="10" x2="14" y1="8" y2="8" />
+          <line x1="18" x2="22" y1="16" y2="16" />
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PAINEL 1: TECLADO DE PONTOS -->
+  <div id="score-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-player-name">
+    <div id="score-sheet" class="bottom-sheet">
+      <div class="sheet-top">
+        <div class="sheet-player-head">
+          <div id="sheet-portrait-wrap" class="portrait-box portrait-56"></div>
+          <div class="sheet-player-info">
+            <h2 id="sheet-player-name" class="sheet-name"></h2>
+            <div id="sheet-result-preview" class="sheet-preview-line"></div>
+          </div>
+        </div>
+        <button id="sheet-close-btn" type="button" class="icon-close-btn" aria-label="Fechar teclado de pontos">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Opções do jogador (Valendo / Café e remover) -->
+      <div class="sheet-meta-bar">
+        <div class="seg-group" role="group" aria-label="Tipo de jogador">
+          <button id="sheet-mode-valendo" type="button" class="seg-option">Valendo</button>
+          <button id="sheet-mode-cafe" type="button" class="seg-option">Café com leite</button>
+        </div>
+        <button id="sheet-remove-player" type="button" class="btn-link sheet-remove-btn">Remover</button>
+      </div>
+
+      <!-- Teclado numérico em Oswald (teclas >= 56px) -->
+      <div id="sheet-scoring-area" class="sheet-scoring-area">
+        <div class="sheet-rounds-adjust">
+          <span class="readout-label">Rodadas</span>
+          <div class="rounds-stepper" role="group" aria-label="Ajustar contagem de rodadas">
+            <button id="sheet-rounds-dec" type="button" class="stepper-btn" aria-label="Diminuir uma rodada">−</button>
+            <span id="sheet-rounds-count" class="stepper-value">0</span>
+            <button id="sheet-rounds-inc" type="button" class="stepper-btn" aria-label="Somar uma rodada">+</button>
+          </div>
+        </div>
+
+        <div class="keypad-readout-row">
+          <span class="readout-label">Pontos</span>
+          <div id="sheet-value" class="keypad-value is-empty">0</div>
+        </div>
+
+        <div id="sheet-keypad" class="keypad" role="group" aria-label="Teclado numérico">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-alt" data-key=",">,</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-alt" data-key="backspace" aria-label="Apagar dígito">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" x2="12" y1="9" y2="15" />
+              <line x1="12" x2="18" y1="9" y2="15" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet-action-row">
+          <button id="sheet-btn-sub" type="button" class="btn-secondary action-btn" disabled>Subtrair</button>
+          <button id="sheet-btn-add" type="button" class="btn-primary action-btn" disabled>Somar</button>
+        </div>
+      </div>
+
+      <div id="sheet-locked-note" class="hidden sheet-locked-note">
+        A partida já terminou. Inicie uma nova rodada ou desfaça o último lance para voltar a marcar pontos.
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL 1B: TROCAR PERSONAGEM (ao tocar na imagem do jogador) -->
+  <div id="character-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="char-sheet-player-name">
+    <div id="character-sheet" class="bottom-sheet">
+      <div class="sheet-top">
+        <div class="sheet-player-info">
+          <h2 id="char-sheet-player-name" class="sheet-name"></h2>
+          <div id="char-sheet-subtitle" class="support-text"></div>
+        </div>
+        <button id="char-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar painel de personagem">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="char-sheet-hero">
+        <div id="char-sheet-preview" class="portrait-box portrait-88"></div>
+        <div class="char-sheet-controls">
+          <div class="seg-group gender-seg" role="group" aria-label="Filtrar personagem por gênero">
+            <button id="char-gender-m" type="button" class="seg-option gender-option" aria-label="Personagens masculinos" title="Masculino">
+              <svg class="ui-icon gender-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="14" r="5" />
+                <path d="M13.5 10.5 20 4" />
+                <path d="M15 4h5v5" />
+              </svg>
+            </button>
+            <button id="char-gender-f" type="button" class="seg-option gender-option" aria-label="Personagens femininos" title="Feminino">
+              <svg class="ui-icon gender-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="9" r="5" />
+                <path d="M12 14v7" />
+                <path d="M9 18h6" />
+              </svg>
+            </button>
+          </div>
+          <button id="char-sheet-reroll" type="button" class="btn-secondary btn-compact btn-block">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>Sortear outro</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="char-sheet-grid" class="char-grid" role="group" aria-label="Escolher personagem"></div>
+      <p id="char-sheet-note" class="hidden support-text"></p>
+    </div>
+  </div>
+
+  <!-- PAINEL 2: ADICIONAR JOGADOR -->
+  <div id="add-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-sheet-title">
+    <form id="add-player-form" class="bottom-sheet">
+      <div class="sheet-top">
+        <h2 id="add-sheet-title" class="sheet-name">Adicionar jogador</h2>
+        <button id="add-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar painel">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="add-character-row">
+        <div id="add-char-preview" class="portrait-box portrait-56"></div>
+        <div class="add-char-info">
+          <div id="add-char-title" class="add-char-name">Cavaleiro</div>
+          <div class="support-text">Personagem sorteado</div>
+        </div>
+        <div class="add-char-actions">
+          <div class="seg-group gender-seg gender-seg-compact" role="group" aria-label="Gênero do personagem">
+            <button id="add-gender-m" type="button" class="seg-option gender-option" aria-label="Personagem masculino" title="Masculino">
+              <svg class="ui-icon gender-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="14" r="5" />
+                <path d="M13.5 10.5 20 4" />
+                <path d="M15 4h5v5" />
+              </svg>
+            </button>
+            <button id="add-gender-f" type="button" class="seg-option gender-option" aria-label="Personagem feminino" title="Feminino">
+              <svg class="ui-icon gender-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="9" r="5" />
+                <path d="M12 14v7" />
+                <path d="M9 18h6" />
+              </svg>
+            </button>
+          </div>
+          <button id="btn-add-reroll" type="button" class="btn-secondary btn-compact">Sortear</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="new-player-name" class="field-label">Nome</label>
+        <input
+          id="new-player-name"
+          type="text"
+          maxlength="32"
+          autocomplete="off"
+          placeholder="Digite o nome"
+          class="text-field"
+        />
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Participação</span>
+        <div class="seg-group" role="group" aria-label="Participação do jogador">
+          <button id="add-mode-valendo" type="button" class="seg-option active">Valendo</button>
+          <button id="add-mode-cafe" type="button" class="seg-option">Café com leite</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary btn-block">Adicionar jogador</button>
+    </form>
+  </div>
+
+  <!-- PAINEL 3: EDITAR VALOR POR PONTO -->
+  <div id="mult-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="mult-sheet-title">
+    <form id="mult-form" class="bottom-sheet">
+      <div class="sheet-top">
+        <h2 id="mult-sheet-title" class="sheet-name">Valor por ponto</h2>
+        <button id="mult-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar painel">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="support-text">Multiplicado pela soma dos pontos de quem joga valendo e não está em 1º lugar.</p>
+
+      <div class="field-group">
+        <label for="mult-input" class="field-label">Valor</label>
+        <input
+          id="mult-input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="0,25"
+          class="text-field mult-input-field"
+        />
+      </div>
+
+      <div class="sheet-action-row">
+        <button id="mult-cancel-btn" type="button" class="btn-secondary action-btn">Cancelar</button>
+        <button type="submit" class="btn-primary action-btn">Salvar valor</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PAINEL 4: EDITAR LIMITE DA PARTIDA -->
+  <div id="limit-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="limit-sheet-title">
+    <form id="limit-form" class="bottom-sheet">
+      <div class="sheet-top">
+        <h2 id="limit-sheet-title" class="sheet-name">Limite da partida</h2>
+        <button id="limit-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar painel">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="support-text">A partida termina quando alguém atingir esse limite e todos tiverem o mesmo número de rodadas.</p>
+
+      <div id="limit-presets" class="limit-presets" role="group" aria-label="Limites rápidos">
+        <button type="button" class="limit-preset-btn" data-limit="50">50</button>
+        <button type="button" class="limit-preset-btn" data-limit="100">100</button>
+        <button type="button" class="limit-preset-btn" data-limit="150">150</button>
+        <button type="button" class="limit-preset-btn" data-limit="200">200</button>
+      </div>
+
+      <div class="field-group">
+        <label for="limit-input" class="field-label">Pontos para encerrar</label>
+        <input
+          id="limit-input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="100"
+          class="text-field mult-input-field"
+        />
+        <p id="limit-error" class="hidden support-text limit-error" role="alert"></p>
+      </div>
+
+      <div class="sheet-action-row">
+        <button id="limit-cancel-btn" type="button" class="btn-secondary action-btn">Cancelar</button>
+        <button type="submit" class="btn-primary action-btn">Salvar limite</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PAINEL 5: CONFIRMAÇÃO CLARA -->
+  <div id="confirm-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-sheet-title">
+    <div class="bottom-sheet">
+      <div class="sheet-top">
+        <h2 id="confirm-sheet-title" class="sheet-name"></h2>
+        <button id="confirm-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar confirmação">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="confirm-sheet-desc" class="body-text"></p>
+      <div class="sheet-action-row">
+        <button id="confirm-cancel-btn" type="button" class="btn-secondary action-btn">Cancelar</button>
+        <button id="confirm-accept-btn" type="button" class="btn-primary action-btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL 6: OTIMIZAÇÃO DE TRANSFERÊNCIAS -->
+  <div id="settlement-sheet-backdrop" class="hidden sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settlement-sheet-title">
+    <div class="bottom-sheet">
+      <div class="sheet-top">
+        <div class="sheet-player-info">
+          <h2 id="settlement-sheet-title" class="sheet-name">Acerto otimizado</h2>
+          <p id="settlement-summary" class="support-text"></p>
+        </div>
+        <button id="settlement-sheet-close" type="button" class="icon-close-btn" aria-label="Fechar acerto">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="settlement-transfers-list" class="settlement-transfers"></div>
+
+      <div id="settlement-balances-block" class="hidden settlement-balances-block">
+        <h3 class="field-label">Saldo nas partidas selecionadas</h3>
+        <div id="settlement-balances-list" class="settlement-balances"></div>
+      </div>
+
+      <div class="sheet-action-row">
+        <button id="settlement-close-btn" type="button" class="btn-secondary action-btn">Fechar</button>
+        <button id="settlement-copy-btn" type="button" class="btn-primary action-btn">Copiar acerto</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.bundle.js"></script>
+</body>
+</html>

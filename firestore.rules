@@ -1,0 +1,220 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection tables (ID: {userId}): ownerId (string, required, immutable, == userId, <= 128),
+//   multiplier (number, required, 0..10000), scoreLimit (number, optional, 1..100000),
+//   preferredWinnerId (string, required, <= 64),
+//   finishedGameId (string, required, <= 64), nextGameNumber (int, required, 1..1000000),
+//   nextColorIdx (int, required, 0..1000000), updatedAt (string, required, 1..40).
+// - Collection players (ID: {playerId}): ownerId (string, required, immutable, <= 128),
+//   name (string, required, 1..32), score (number, required, -100000..100000),
+//   rounds (int, required, 0..10000), roundScores (string, optional, <= 2000, JSON array of round deltas),
+//   mode (string, required, 'valendo'|'cafe'),
+//   colorIdx (int, required, 0..1000000), order (int, required, 0..1000000),
+//   createdAt (string, required, immutable, 1..40).
+// - Collection games (ID: {gameId}): ownerId (string, required, immutable, <= 128),
+//   gameNumber (int, required, immutable, 1..1000000), finishedAt (string, required, immutable, 1..40),
+//   multiplier (number, required, 0..10000), scoreLimit (number, optional, 1..100000),
+//   hasWinner (bool, required),
+//   winnerId (string, required, <= 64), winnerName (string, required, <= 40),
+//   winnerScore (number, required, -100000..100000), othersCount (int, required, 0..50),
+//   othersPointsSum (number, required, -1000000..1000000), othersTotal (number, required, -10000000..10000000),
+//   bustedSummary (string, required, <= 300), playersSnapshot (string, required, <= 8000).
+//
+// Access Matrix:
+// - tables/{userId}: get/delete: owner (userId == request.auth.uid); list: denied;
+//   create: owner (ownerId == userId == request.auth.uid, schema validated);
+//   update: owner (ownerId immutable, schema validated).
+// - players/{playerId}: get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//   create: owner (request.resource.data.ownerId == request.auth.uid, schema validated);
+//   update: owner (ownerId & createdAt immutable, schema validated).
+// - games/{gameId}: get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//   create: owner (request.resource.data.ownerId == request.auth.uid, schema validated);
+//   update: owner (ownerId, gameNumber & finishedAt immutable, schema validated).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidTableConfig(data) {
+      let requiredFields = [
+        'ownerId',
+        'multiplier',
+        'preferredWinnerId',
+        'finishedGameId',
+        'nextGameNumber',
+        'nextColorIdx',
+        'updatedAt'
+      ];
+      let allowedFields = [
+        'ownerId',
+        'multiplier',
+        'scoreLimit',
+        'preferredWinnerId',
+        'finishedGameId',
+        'nextGameNumber',
+        'nextColorIdx',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, requiredFields)
+        && hasOnlyAllowedFields(data, allowedFields)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.multiplier is number && data.multiplier >= 0 && data.multiplier <= 10000
+        && (!('scoreLimit' in data) || (data.scoreLimit is number && data.scoreLimit >= 1 && data.scoreLimit <= 100000))
+        && data.preferredWinnerId is string && data.preferredWinnerId.size() <= 64
+        && data.finishedGameId is string && data.finishedGameId.size() <= 64
+        && data.nextGameNumber is int && data.nextGameNumber >= 1 && data.nextGameNumber <= 1000000
+        && data.nextColorIdx is int && data.nextColorIdx >= 0 && data.nextColorIdx <= 1000000
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 40;
+    }
+
+    function isValidPlayer(data) {
+      let requiredFields = [
+        'ownerId',
+        'name',
+        'score',
+        'rounds',
+        'mode',
+        'colorIdx',
+        'order',
+        'createdAt'
+      ];
+      let allowedFields = [
+        'ownerId',
+        'name',
+        'score',
+        'rounds',
+        'roundScores',
+        'mode',
+        'colorIdx',
+        'order',
+        'createdAt'
+      ];
+      return hasRequiredFields(data, requiredFields)
+        && hasOnlyAllowedFields(data, allowedFields)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 32
+        && data.score is number && data.score >= -100000 && data.score <= 100000
+        && data.rounds is int && data.rounds >= 0 && data.rounds <= 10000
+        && (!('roundScores' in data) || (data.roundScores is string && data.roundScores.size() <= 2000))
+        && data.mode is string && data.mode in ['valendo', 'cafe']
+        && data.colorIdx is int && data.colorIdx >= 0 && data.colorIdx <= 1000000
+        && data.order is int && data.order >= 0 && data.order <= 1000000
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 40;
+    }
+
+    function isValidGameHistory(data) {
+      let requiredFields = [
+        'ownerId',
+        'gameNumber',
+        'finishedAt',
+        'multiplier',
+        'hasWinner',
+        'winnerId',
+        'winnerName',
+        'winnerScore',
+        'othersCount',
+        'othersPointsSum',
+        'othersTotal',
+        'bustedSummary',
+        'playersSnapshot'
+      ];
+      let allowedFields = [
+        'ownerId',
+        'gameNumber',
+        'finishedAt',
+        'multiplier',
+        'scoreLimit',
+        'hasWinner',
+        'winnerId',
+        'winnerName',
+        'winnerScore',
+        'othersCount',
+        'othersPointsSum',
+        'othersTotal',
+        'bustedSummary',
+        'playersSnapshot'
+      ];
+      return hasRequiredFields(data, requiredFields)
+        && hasOnlyAllowedFields(data, allowedFields)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.gameNumber is int && data.gameNumber >= 1 && data.gameNumber <= 1000000
+        && data.finishedAt is string && data.finishedAt.size() >= 1 && data.finishedAt.size() <= 40
+        && data.multiplier is number && data.multiplier >= 0 && data.multiplier <= 10000
+        && (!('scoreLimit' in data) || (data.scoreLimit is number && data.scoreLimit >= 1 && data.scoreLimit <= 100000))
+        && data.hasWinner is bool
+        && data.winnerId is string && data.winnerId.size() <= 64
+        && data.winnerName is string && data.winnerName.size() <= 40
+        && data.winnerScore is number && data.winnerScore >= -100000 && data.winnerScore <= 100000
+        && data.othersCount is int && data.othersCount >= 0 && data.othersCount <= 50
+        && data.othersPointsSum is number && data.othersPointsSum >= -1000000 && data.othersPointsSum <= 1000000
+        && data.othersTotal is number && data.othersTotal >= -10000000 && data.othersTotal <= 10000000
+        && data.bustedSummary is string && data.bustedSummary.size() <= 300
+        && data.playersSnapshot is string && data.playersSnapshot.size() <= 8000;
+    }
+
+    match /tables/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidTableConfig(request.resource.data);
+      allow update: if isOwner(userId)
+        && resource.data.ownerId == userId
+        && isValidTableConfig(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId']);
+      allow delete: if isOwner(userId)
+        && resource.data.ownerId == userId;
+    }
+
+    match /players/{playerId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPlayer(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidPlayer(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /games/{gameId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidGameHistory(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidGameHistory(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'gameNumber', 'finishedAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,2116 @@
+/* ==========================================================================
+   1. Tokens de cor, tipografia e espaço
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Tema claro (padrão): tinta azul sobre papel claro */
+  --paper: #F2F2F2;
+  --ink: #0000F2;
+  --text: #000091;
+  --text-secondary: #616191;
+  --line: rgba(97, 97, 145, 0.30);
+
+  --fill: #0000F2;
+  --fill-text: #F2F2F2;
+  --fill-line: rgba(242, 242, 242, 0.35);
+
+  /* Exceção única: ouro chapado apenas na coroa do 1º lugar */
+  --crown-gold: #E3B23C;
+
+  /* Filtro dos retratos */
+  --portrait-filter: url(#duotone-light);
+  --portrait-leader-filter: url(#duotone-leader);
+
+  /* Tipografia: exatamente duas famílias */
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --fs-score: 56px;
+  --fs-name: 24px;
+  --fs-body: 16px;
+  --fs-support: 13px;
+
+  /* Espaços em múltiplos de 4 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Cantos: 3px em botões e campos; 0 no restante */
+  --radius-control: 3px;
+}
+
+:root.dark,
+body.dark {
+  color-scheme: dark;
+
+  --paper: #00002E;
+  --ink: #8C8CFF;
+  --text: #F2F2F2;
+  --text-secondary: #A3A3D9;
+  --line: rgba(163, 163, 217, 0.30);
+
+  --fill: #0000F2;
+  --fill-text: #F2F2F2;
+  --fill-line: rgba(242, 242, 242, 0.35);
+
+  --portrait-filter: url(#duotone-light);
+  --portrait-leader-filter: url(#duotone-light);
+}
+
+/* ==========================================================================
+   2. Base e acessibilidade
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--paper);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--paper);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+.ui-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Algarismos de largura fixa para Oswald (sem dançar ao mudar) */
+.num-fixed {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-fixed .d {
+  display: inline-block;
+  width: 0.54em;
+  text-align: center;
+}
+
+.num-fixed .dp {
+  display: inline-block;
+  width: 0.28em;
+  text-align: center;
+}
+
+/* ==========================================================================
+   3. Cabeçalho baixo (~56px)
+   ========================================================================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+
+.top-bar-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 var(--sp-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+}
+
+.app-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 420px) {
+  .top-bar-inner {
+    padding: 0 var(--sp-4);
+  }
+  .app-title {
+    font-size: 24px;
+  }
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+.top-mult-btn {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.top-mult-btn:active {
+  background: var(--line);
+}
+
+.top-undo-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.top-undo-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   4. Container principal e avisos
+   ========================================================================== */
+.app-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+}
+
+.view-section {
+  display: block;
+}
+
+.notice-bar {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--text);
+  font-size: var(--fs-support);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.notice-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  color: var(--fill-text);
+  text-decoration: none;
+  font-size: var(--fs-support);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   5. Retratos duotone (sem fundo bege e sem moldura)
+   ========================================================================== */
+.portrait-box {
+  position: relative;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.portrait-56 {
+  width: 68px;
+  height: 68px;
+}
+
+.portrait-clip {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(1.22);
+  transform-origin: 50% 82%;
+  filter: var(--portrait-filter);
+}
+
+/* No modo escuro e no 1º lugar, o retrato aparece sempre em positivo sobre placa de papel claro (sem negativo estranho) */
+:root.dark .portrait-clip,
+.player-row.is-leader .portrait-clip {
+  background-color: #F2F2F2;
+  border: 1px solid #F2F2F2;
+}
+
+.player-row.is-leader .portrait-img,
+.gameover-hero .portrait-img {
+  filter: url(#duotone-light);
+}
+
+/* Easter-egg raro (edição colorida): remove filtro duotone e exibe ilustração em cores reais */
+.portrait-box.is-color-rare .portrait-clip,
+:root.dark .portrait-box.is-color-rare .portrait-clip,
+.player-row.is-leader .portrait-box.is-color-rare .portrait-clip {
+  background-color: #F2F2F2;
+  border: 1px solid var(--crown-gold);
+}
+
+.portrait-box.is-color-rare .portrait-img,
+.player-row.is-leader .portrait-box.is-color-rare .portrait-img,
+.gameover-portrait-wrap.is-color-rare .portrait-img {
+  filter: none;
+}
+
+.gameover-portrait-wrap.is-color-rare .gameover-halftone {
+  border-color: var(--crown-gold);
+}
+
+.gameover-portrait-wrap.is-color-rare .gameover-halftone::after {
+  display: none;
+}
+
+/* Silhueta simples e chapada da coroa em ouro #E3B23C sobre o retrato do 1º lugar */
+.crown-silhouette {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 20px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   6. Lista contínua de jogadores + Linha do limite
+   ========================================================================== */
+.empty-mesa {
+  padding: var(--sp-8) var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.empty-mesa-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-name);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.empty-mesa-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+.section-heading {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--line);
+}
+
+.players-list {
+  display: block;
+}
+
+.player-row {
+  position: relative;
+  min-height: 76px;
+  background-color: var(--paper);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.player-row.is-leader {
+  background-color: var(--fill);
+  color: var(--fill-text);
+}
+
+.round-ending-banner {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 2px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.player-row-body {
+  width: 100%;
+  min-height: 76px;
+  padding: 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.player-row.is-leader .player-row-body {
+  padding-top: var(--sp-1);
+}
+
+.player-portrait-btn {
+  padding: var(--sp-2) 0 var(--sp-3);
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: var(--radius-control);
+}
+
+.player-row.is-leader .player-portrait-btn {
+  padding-top: var(--sp-3);
+}
+
+.player-portrait-btn:active .portrait-clip {
+  opacity: 0.8;
+}
+
+.player-row-trigger {
+  flex: 1;
+  min-width: 0;
+  min-height: 76px;
+  padding: var(--sp-2) 0 var(--sp-3);
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player-row.is-leader .player-row-trigger {
+  padding-top: var(--sp-3);
+}
+
+.player-rank {
+  width: 18px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  text-align: right;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.player-row.is-leader .player-rank {
+  color: var(--fill-text);
+}
+
+.player-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.player-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-name);
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.leader-prize {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--fill-text);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-rounds-track {
+  font-size: var(--fs-support);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.player-row.is-leader .player-rounds-track {
+  color: var(--fill-text);
+  opacity: 0.94;
+}
+
+.player-subline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+.player-row.is-leader .player-subline {
+  color: var(--fill-text);
+  opacity: 0.9;
+}
+
+.player-near-limit {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.player-row.is-leader .player-near-limit {
+  color: var(--fill-text);
+}
+
+.tie-row-bar {
+  padding: 0 var(--sp-4) var(--sp-3) calc(var(--sp-4) + 18px + var(--sp-3) + 68px + var(--sp-3));
+  margin-top: calc(var(--sp-1) * -1);
+}
+
+.tie-pick-btn {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player-score {
+  font-family: var(--font-display);
+  font-size: var(--fs-score);
+  font-weight: 300;
+  line-height: 0.92;
+  color: var(--ink);
+  flex-shrink: 0;
+  text-align: right;
+}
+
+:root.dark .player-score {
+  color: var(--text);
+}
+
+.player-row.is-leader .player-score {
+  color: var(--fill-text);
+}
+
+/* Elemento central: a linha do limite (0 a 100) */
+.limit-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--line);
+  pointer-events: none;
+}
+
+.player-row.is-leader .limit-line {
+  background-color: var(--fill-line);
+}
+
+.limit-line-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--ink);
+  transition: width 200ms ease, height 200ms ease;
+}
+
+.player-row.is-leader .limit-line-fill {
+  background-color: var(--fill-text);
+}
+
+.player-row.is-near-limit .limit-line {
+  height: 4px;
+}
+
+.player-row.is-near-limit .limit-line-fill {
+  height: 4px;
+}
+
+/* Ações no fim da lista (longe da área de toque principal) */
+.mesa-footer-actions {
+  padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.mesa-danger-actions {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.mesa-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   7. Fim da partida (único momento grandioso — bloco azul com retícula)
+   ========================================================================== */
+.gameover-hero {
+  background-color: var(--fill);
+  color: var(--fill-text);
+  padding: var(--sp-6) var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.gameover-hero-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.gameover-portrait-wrap {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex-shrink: 0;
+}
+
+.gameover-portrait-wrap .crown-silhouette {
+  top: -15px;
+  width: 42px;
+  height: 27px;
+}
+
+/* Placa de papel claro + retícula sutil sobre o retrato ampliado do vencedor */
+.gameover-halftone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #F2F2F2;
+  border: 2px solid #F2F2F2;
+}
+
+.gameover-halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 242, 0.14) 1px, transparent 1px);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+.gameover-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.gameover-kicker {
+  font-size: var(--fs-support);
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.gameover-winner-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 0.98;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gameover-prize-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.gameover-prize-val {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.gameover-busted-line {
+  font-size: var(--fs-support);
+  opacity: 0.9;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--fill-line);
+}
+
+/* ==========================================================================
+   8. Botões e campos (cantos de 3px)
+   ========================================================================== */
+.btn-primary,
+.btn-secondary {
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-primary {
+  border: 1px solid var(--fill);
+  background-color: var(--fill);
+  color: var(--fill-text);
+}
+
+.btn-secondary {
+  border: 1px solid var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-support);
+}
+
+.btn-link {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-link:hover {
+  color: var(--ink);
+}
+
+.text-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background-color: var(--paper);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+}
+
+.text-field::placeholder {
+  color: var(--text-secondary);
+}
+
+.mult-input-field {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.limit-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+
+.limit-preset-btn {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.limit-preset-btn.active {
+  border-color: var(--fill);
+  background-color: var(--fill);
+  color: var(--fill-text);
+}
+
+.limit-error {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.field-label {
+  font-size: var(--fs-support);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.support-text {
+  margin: 0;
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+}
+
+.body-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+/* ==========================================================================
+   9. Histórico e Ajustes (listas contínuas separadas por linhas)
+   ========================================================================== */
+.history-topbar {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-section-bar {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.section-heading-inline {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+}
+
+.history-select-bar {
+  padding: var(--sp-1) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.history-select-quick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.history-block {
+  display: block;
+}
+
+.history-block.has-settle-bar {
+  padding-bottom: 72px;
+}
+
+.line-list {
+  display: block;
+}
+
+.history-item.is-selected {
+  background-color: rgba(0, 0, 242, 0.06);
+}
+
+:root.dark .history-item.is-selected {
+  background-color: rgba(140, 140, 255, 0.12);
+}
+
+.select-check-box {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fill-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.select-check-box.is-checked {
+  background-color: var(--fill);
+  border-color: var(--fill);
+}
+
+.select-check-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.settle-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(57px + env(safe-area-inset-bottom));
+  z-index: 45;
+  background-color: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.settle-action-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.settle-count-label {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-hist-net {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.player-hist-net.is-negative {
+  color: var(--text-secondary);
+}
+
+:root.dark .player-hist-net {
+  color: var(--text);
+}
+
+:root.dark .player-hist-net.is-negative {
+  color: var(--text-secondary);
+}
+
+.player-hist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.settlement-transfers {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.transfer-row {
+  min-height: 52px;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.transfer-parties {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+.transfer-from,
+.transfer-to {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.transfer-arrow {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.transfer-amount {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+:root.dark .transfer-amount {
+  color: var(--text);
+}
+
+.settlement-empty {
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+.settlement-balances-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settlement-balances {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.balance-row {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-support);
+}
+
+.balance-val {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.balance-val.is-negative {
+  color: var(--text-secondary);
+}
+
+:root.dark .balance-val {
+  color: var(--text);
+}
+
+:root.dark .balance-val.is-negative {
+  color: var(--text-secondary);
+}
+
+.history-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.history-summary-btn {
+  width: 100%;
+  min-height: 60px;
+  padding: var(--sp-3) var(--sp-4);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.history-summary-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-line-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.history-winner {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-date {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.history-scores-preview {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-summary-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.history-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+:root.dark .history-value {
+  color: var(--text);
+}
+
+.history-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+  transition: transform 200ms ease;
+}
+
+.history-item.is-open .history-chevron {
+  transform: rotate(180deg);
+}
+
+.history-details {
+  padding: 0 var(--sp-4) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.history-detail-meta {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-support);
+  padding: var(--sp-1) 0;
+}
+
+.history-detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-detail-rounds {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-detail-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-detail-actions {
+  padding-top: var(--sp-2);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.history-footer {
+  padding: var(--sp-5) var(--sp-4);
+  display: flex;
+  justify-content: center;
+}
+
+/* Ajustes: lista simples com valor atual à direita */
+.setting-item {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--sp-3) var(--sp-4);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-body);
+}
+
+.setting-item-btn {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.setting-item-btn:active {
+  background: var(--line);
+}
+
+.setting-item-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.setting-label {
+  font-size: var(--fs-body);
+  font-weight: 400;
+  min-width: 0;
+  flex: 1;
+}
+
+.setting-sub {
+  display: block;
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.setting-sub-wrap {
+  white-space: normal;
+  margin-top: 2px;
+}
+
+.setting-value {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.setting-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+}
+
+.toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background-color: var(--ink);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.setting-item-btn[aria-checked="true"] .toggle-track {
+  background-color: var(--fill);
+  border-color: var(--fill);
+}
+
+.setting-item-btn[aria-checked="true"] .toggle-thumb {
+  transform: translateX(20px);
+  background-color: var(--fill-text);
+}
+
+/* ==========================================================================
+   10. Barra inferior (3 itens com rótulo)
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background-color: var(--paper);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  height: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.nav-item {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-body);
+  font-size: var(--fs-support);
+  font-weight: 400;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.nav-item.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   11. Painéis inferiores (Bottom Sheets) e Teclado de pontos
+   ========================================================================== */
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(0, 0, 46, 0.56);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background-color: var(--paper);
+  color: var(--text);
+  border-top: 2px solid var(--ink);
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  animation: sheetUp 200ms ease-out;
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.sheet-player-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet-player-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-name);
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet-preview-line {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+:root.dark .sheet-preview-line {
+  color: var(--text-secondary);
+}
+
+.icon-close-btn,
+.icon-square-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.icon-close-btn {
+  border: none;
+}
+
+.icon-square-btn {
+  border: 1px solid var(--line);
+}
+
+.sheet-meta-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.seg-group {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.seg-option {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-support);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.seg-option.active {
+  background-color: var(--fill);
+  color: var(--fill-text);
+}
+
+.sheet-remove-btn {
+  flex-shrink: 0;
+}
+
+.sheet-scoring-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sheet-rounds-adjust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.rounds-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.stepper-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.stepper-btn:active {
+  background-color: var(--fill);
+  color: var(--fill-text);
+  border-color: var(--fill);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper-value {
+  min-width: 32px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.keypad-readout-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.readout-label {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+}
+
+.keypad-value {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink);
+}
+
+:root.dark .keypad-value {
+  color: var(--text);
+}
+
+.keypad-value.is-empty {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+/* Teclado numérico: teclas >= 56px em Oswald, fácil com uma mão */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+
+.key-btn {
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.key-btn:active {
+  background-color: var(--fill);
+  color: var(--fill-text);
+  border-color: var(--fill);
+}
+
+.key-btn.key-alt {
+  color: var(--ink);
+}
+
+.sheet-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.action-btn {
+  min-height: 52px;
+}
+
+.sheet-locked-note {
+  padding: var(--sp-3) 0;
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+.add-character-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.add-char-info {
+  flex: 1;
+  min-width: 110px;
+}
+
+.add-char-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-name);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.add-char-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.portrait-88 {
+  width: 96px;
+  height: 96px;
+}
+
+.portrait-88 .crown-silhouette {
+  top: -15px;
+  width: 38px;
+  height: 24px;
+}
+
+.gender-seg {
+  flex: 0 0 auto;
+}
+
+.gender-seg-compact .gender-option {
+  width: 44px;
+  padding: 0;
+}
+
+.gender-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+}
+
+.gender-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.char-sheet-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.char-sheet-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.char-sheet-controls .gender-seg {
+  width: 100%;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.char-tile {
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.char-tile.is-selected {
+  border: 2px solid var(--ink);
+}
+
+.char-tile.is-selected.is-color-rare {
+  border-color: var(--crown-gold);
+}
+
+.char-tile.is-taken {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.char-tile-portrait {
+  width: 68px;
+  height: 68px;
+}
+
+.char-tile-name {
+  font-size: var(--fs-support);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.char-tile-status {
+  font-size: var(--fs-support);
+  color: var(--text-secondary);
+  line-height: 1.1;
+}
+
+.char-sheet-note-rare {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   12. Layout otimizado para Tablet (>= 768px)
+   ========================================================================== */
+@media (min-width: 768px) {
+  .top-bar-inner,
+  .app-shell,
+  .bottom-nav-inner,
+  .settle-action-inner {
+    max-width: 920px;
+  }
+
+  .top-bar-inner {
+    height: 64px;
+    padding: 0 var(--sp-6);
+  }
+
+  .app-title {
+    font-size: 28px;
+  }
+
+  .top-mult-btn {
+    font-size: 15px;
+    padding: 0 var(--sp-3);
+  }
+
+  .app-shell {
+    min-height: calc(100dvh - 64px);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .round-ending-banner {
+    padding: var(--sp-3) var(--sp-6);
+    font-size: 14px;
+  }
+
+  .section-heading {
+    padding: var(--sp-5) var(--sp-6) var(--sp-3);
+    font-size: 14px;
+  }
+
+  .section-heading-inline {
+    padding: 0;
+  }
+
+  .portrait-56 {
+    width: 84px;
+    height: 84px;
+  }
+
+  .crown-silhouette {
+    top: -14px;
+    width: 38px;
+    height: 24px;
+  }
+
+  .player-row {
+    min-height: 104px;
+  }
+
+  .player-row-body {
+    min-height: 104px;
+    padding: 0 var(--sp-6);
+    gap: var(--sp-4);
+  }
+
+  .player-portrait-btn {
+    padding: var(--sp-3) 0 var(--sp-4);
+  }
+
+  .player-row.is-leader .player-portrait-btn {
+    padding-top: var(--sp-4);
+  }
+
+  .player-row-trigger {
+    min-height: 104px;
+    padding: var(--sp-3) 0 var(--sp-4);
+    gap: var(--sp-4);
+  }
+
+  .player-row.is-leader .player-row-trigger {
+    padding-top: var(--sp-4);
+  }
+
+  .player-rank {
+    width: 24px;
+    font-size: 24px;
+  }
+
+  .player-name {
+    font-size: 28px;
+  }
+
+  .leader-prize {
+    font-size: 18px;
+  }
+
+  .player-rounds-track,
+  .player-subline {
+    font-size: 14px;
+  }
+
+  .player-score {
+    font-size: 68px;
+  }
+
+  .tie-row-bar {
+    padding: 0 var(--sp-6) var(--sp-4) calc(var(--sp-6) + 24px + var(--sp-4) + 84px + var(--sp-4));
+  }
+
+  /* Bloco de fim de partida mais generoso no tablet */
+  .gameover-hero {
+    padding: var(--sp-8) var(--sp-6);
+    gap: var(--sp-5);
+  }
+
+  .gameover-hero-top {
+    gap: var(--sp-6);
+  }
+
+  .gameover-portrait-wrap {
+    width: 144px;
+    height: 144px;
+  }
+
+  .gameover-portrait-wrap .crown-silhouette {
+    top: -20px;
+    width: 54px;
+    height: 35px;
+  }
+
+  .gameover-winner-name {
+    font-size: 56px;
+  }
+
+  .gameover-prize-val {
+    font-size: 40px;
+  }
+
+  .gameover-kicker,
+  .gameover-busted-line {
+    font-size: 15px;
+  }
+
+  .mesa-footer-actions {
+    padding: var(--sp-6);
+  }
+
+  /* Histórico e Ajustes com mais respiro */
+  .history-topbar,
+  .history-section-bar,
+  .history-select-bar {
+    padding-left: var(--sp-6);
+    padding-right: var(--sp-6);
+  }
+
+  .history-summary-btn,
+  .setting-item {
+    min-height: 68px;
+    padding: var(--sp-4) var(--sp-6);
+  }
+
+  .history-details {
+    padding: 0 var(--sp-6) var(--sp-5);
+  }
+
+  .history-winner {
+    font-size: 24px;
+  }
+
+  .history-value,
+  .player-hist-net {
+    font-size: 32px;
+  }
+
+  /* Barra inferior horizontal estilo tablet */
+  .bottom-nav-inner {
+    height: 64px;
+  }
+
+  .nav-item {
+    flex-direction: row;
+    gap: var(--sp-2);
+    font-size: 15px;
+  }
+
+  .settle-action-bar {
+    bottom: calc(65px + env(safe-area-inset-bottom));
+  }
+
+  .settle-action-inner {
+    padding: var(--sp-3) var(--sp-6);
+  }
+
+  /* Painéis centralizados como modais limpos no tablet */
+  .sheet-backdrop {
+    align-items: center;
+    padding: var(--sp-6);
+  }
+
+  .bottom-sheet {
+    max-width: 560px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-control);
+    padding: var(--sp-6);
+    animation: none;
+  }
+
+  .key-btn {
+    height: 64px;
+    font-size: 32px;
+  }
+
+  .char-tile-portrait {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* Grade de 2 colunas no tablet largo quando houver 5+ jogadores (1º lugar ocupa largura toda) */
+@media (min-width: 860px) {
+  .players-list.is-tablet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .players-list.is-tablet-grid .player-row.is-leader {
+    grid-column: 1 / -1;
+  }
+
+  .players-list.is-tablet-grid .player-row:not(.is-leader) {
+    border-right: 1px solid var(--line);
+  }
+
+  .players-list.is-tablet-grid .player-row:not(.is-leader) .player-score {
+    font-size: 56px;
+  }
+
+  .players-list.is-tablet-grid .player-row:not(.is-leader) .portrait-56 {
+    width: 72px;
+    height: 72px;
+  }
+
+  .players-list.is-tablet-grid .player-row:not(.is-leader) .player-row-body {
+    padding: 0 var(--sp-5);
+  }
+}
+
+@media (min-width: 1080px) {
+  .top-bar-inner,
+  .app-shell,
+  .bottom-nav-inner,
+  .settle-action-inner {
+    max-width: 1040px;
+  }
+}
+
+/* ==========================================================================
+   13. prefers-reduced-motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet {
+    animation: none;
+  }
+  .limit-line-fill,
+  .history-chevron,
+  .player-row,
+  .toggle-track,
+  .toggle-thumb {
+    transition: none !important;
+  }
+}
